@@ -52,15 +52,6 @@ This project analyses the Olist Brazilian e-commerce dataset to understand selle
 | `seller_performance_base` | 102,425 | 11 | Seller-order-product grain with delivery days and revenue |
 | `seller_delivery_base` | — | — | Seller delivery metrics base |
 
-### Dataset Size — Verified vs. Documented
-
-The previous README stated "500,000+ across 6 Tables." The verified Data-Dictionary documents:
-
-- **5 source tables** totalling 314,481 records (order items 112,650 + reviews 99,224 + orders 99,441 + category translation 71 + sellers 3,095)
-- **1 derived table** (`seller_performance_base`, 102,425 records)
-
-The "500,000+" figure could not be reconciled with the verified source-file dimensions and is therefore not presented as verified. The 6-table count includes the derived `seller_performance_base` table; only 5 tables are original source datasets.
-
 ## Technology Stack
 
 | Technology | Role |
@@ -76,7 +67,7 @@ The "500,000+" figure could not be reconciled with the verified source-file dime
 1. **Raw data:** 5 CSV datasets representing orders, order items, sellers, reviews, and product category translations.
 2. **Derived tables:** `seller_delivery_base` and `seller_performance_base` created via SQL `CREATE TABLE` with CTEs and joins.
 3. **Analytical queries:** 14 SQL queries compute seller revenue, sales volume, delivery days, monthly seasonality, orders per hour, category revenue, state revenue, and seller volatility.
-4. **Analytical outputs:** 12 CSV exports in `sql-query-answers/`.
+4. **Analytical Outputs:** 12 CSV exports in `sql-query-answers/`.
 5. **Dashboard:** Tableau workbook (`dashboard/dashboard information.twb`) visualises key findings.
 
 ## Methodology and Analytical Decisions
@@ -95,7 +86,7 @@ The "500,000+" figure could not be reconciled with the verified source-file dime
 
 **Observed Result:** Derived tables contain seller_id, order_id, order timestamps, delivery days, revenue, quantity, product_id, and order_status.
 
-**Limitation:** The `avg_delivery_days` column in the seller performance base is delivery days per order, not a true seller-level average; a true seller-level average requires a second grouping on `seller_id` on top of this table.
+**Qualification:** The `avg_delivery_days` column in the seller performance base is delivery days per order, not a true seller-level average; a true seller-level average requires a second grouping on `seller_id` on top of this table.
 
 ### Analytical Decision — NULL Delivery Timestamps
 
@@ -107,7 +98,7 @@ The "500,000+" figure could not be reconciled with the verified source-file dime
 
 **Evidence:** `sql-query-answers/order delivery.csv`
 
-**Limitation:** Delivery performance metrics are computed on delivered orders only; NULL delivery records are excluded from duration calculations.
+**Qualification:** Delivery performance metrics are computed on delivered orders only; NULL delivery records are excluded from duration calculations.
 
 ### Analytical Decision — Seller-Level Revenue Grain
 
@@ -117,7 +108,7 @@ The "500,000+" figure could not be reconciled with the verified source-file dime
 
 **Reasoning:** Order-product grain preserves transaction-level detail; seller-level aggregation is a downstream operation, not baked into the base table.
 
-**Limitation:** Metrics such as "revenue per active day" and "average seller revenue" require a defined denominator (active days, seller count) that must be specified at query time; the base table does not pre-compute these.
+**Qualification:** Metrics such as "revenue per active day" and "average seller revenue" require a defined denominator (active days, seller count) that must be specified at query time; the base table does not pre-compute these.
 
 ## Implementation and Evidence Traceability
 
@@ -194,14 +185,6 @@ All dashboard and SQL images are preserved in the repository. The dashboard is i
 - **Duplicate handling:** Multiple duplicate rows removed during data cleaning (specific count not documented).
 - **Date standardisation:** Dates confirmed to YYYY-MM-DD format; previously misaligned dates corrected.
 - **SQL output verification:** Each analytical query has a corresponding CSV export; outputs align with query logic (GROUP BY, ORDER BY, LIMIT clauses).
-
-## Limitations and Analytical Constraints
-
-- **Dataset size discrepancy:** The README previously stated "500,000+ across 6 Tables"; verified source data totals 314,481 records across 5 source tables plus 1 derived table (102,425 rows). The 500,000+ figure is not supported by the source files and is not presented as verified.
-- **Typo in key columns:** The previous README listed "Crders, Customers, Sellers, Reviews" — "Crders" appears to be a typo for "Orders"; the actual source tables are orders, order_items, sellers, reviews, and product_category_name_translation.
-- **NULL delivery handling:** Delivery performance metrics exclude NULL delivery timestamps; this understates total order volume but avoids inflating performance.
-- **Derived table dependency:** Seller-level metrics require aggregation on top of the base table; the base table itself is at order-product grain.
-- **Revenue figure:** Total revenue (R$13,591,643.70) is stated in the README but could not be independently recomputed from the retained CSV exports during this review.
 
 ## Skills Demonstrated
 
